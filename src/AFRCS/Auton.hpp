@@ -37,8 +37,10 @@ public:
             pros::Task::delay_until(&now, 20);
         }
 
-        save(i);
-        pros::lcd::set_text(1, "path saved");
+        if(save(i))
+            pros::lcd::set_text(1, "path saved");
+        else
+            pros::lcd::set_text(1, "save failed: check SD card");
 
     }
 
@@ -68,9 +70,15 @@ private:
     void load(int i) 
     {
         path.clear();
+        pathNum = -1;
         char fname[256];
-        snprintf(fname, sizeof(fname), "path_%d", i);
+        snprintf(fname, sizeof(fname), "/usd/path_%d", i);
         FILE* f = fopen(fname, "rb");
+        if (!f)
+        {
+            pros::lcd::set_text(1, "no recording found on SD card");
+            return;
+        }
 
         fseek(f, 0, SEEK_END);
         size_t count = ftell(f) / sizeof(StatusFrame);
@@ -83,14 +91,15 @@ private:
         pathNum = i;
     }
 
-    void save(int i) 
+    bool save(int i) 
     {
         char fname[256];
-        snprintf(fname, sizeof(fname), "path_%d", i);
+        snprintf(fname, sizeof(fname), "/usd/path_%d", i);
         FILE* f = fopen(fname, "wb");
-        if (!f) return;
+        if (!f) return false;
 
-        fwrite(path.data(), sizeof(StatusFrame), path.size(), f);
-        fclose(f);
+        size_t written = fwrite(path.data(), sizeof(StatusFrame), path.size(), f);
+        bool closed = fclose(f) == 0;
+        return closed && written == path.size();
     }
 };

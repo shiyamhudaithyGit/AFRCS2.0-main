@@ -304,3 +304,9 @@ protected:
 ```
 
 ---
+
+## Project history
+
+Developed on a teammate's GitHub account; this repo was published later as a single commit.
+
+Recordings are saved to the V5 microSD card, so a card must be inserted to record or replay.
